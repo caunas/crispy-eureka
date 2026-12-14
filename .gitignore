@@ -1,0 +1,24 @@
+# Local secrets and environment overrides; keep only the safe template.
+.env*
+!.env.example
+
+# Python environments, bytecode, and tool caches.
+.venv/
+venv/
+ENV/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+
+# Django and test artifacts.
+*.sqlite3
+.coverage
+htmlcov/
+
+# Build and packaging artifacts.
+build/
+dist/
+*.egg-info/

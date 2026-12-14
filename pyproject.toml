@@ -1,0 +1,18 @@
+[project]
+name = "casetecnico-lacreisaude"
+version = "0.1.0"
+description = "API web para o case técnico Lacrei Saúde"
+readme = "README.md"
+requires-python = ">=3.12,<4.0"
+dependencies = [
+    "Django (>=5.2,<6.0)",
+    "djangorestframework (>=3.16,<4.0)",
+    "psycopg[binary] (>=3.2,<4.0)",
+]
+
+[tool.poetry]
+package-mode = false
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
