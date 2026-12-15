@@ -10,7 +10,7 @@ Apesar do desenvolvimento assistido por IA, o projeto foi planejado posteriormen
 ### Erros:
 1. Run de comandos: Apesar da geração de código, a IA ficava limitada apenas a escrever, não tendo acesso nem ao daemon do Docker nem ao PyPi, então o gerenciamento de dependencias e credenciais ficou manual.
 2. Credenciais do banco de dados: Parece que a primeira geração de credenciais .env eram inconsistentes, levando a problemas de conexão do app com o db. A solução foi entrar no container e alterar a senha do usuário declarado manualmente.
-3. Geração de boilerplate: Por não usar o script padrão do django para gerar o projeto, a IA deve de escrever o código ela mesma, o que levou com que um componente de autenticação do contrib não fosse declarado no INSTALED_APPS, quebrando a aplicação. A solução foi declarar ```django.contrib.auth ``` manualmente.
+3. Geração de boilerplate: Por não usar o script padrão do django para gerar o projeto, a IA teve de escrever o código ela mesma, o que levou com que um componente de autenticação do contrib não fosse declarado no INSTALED_APPS (na verdade, nem o admin veio por padrão) , quebrando a aplicação. A solução foi declarar ```django.contrib.auth ``` manualmente.
 
 ## Build
 ### Dependências
