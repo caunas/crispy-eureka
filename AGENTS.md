@@ -30,7 +30,7 @@ For new behavior, add Django tests in the relevant app (for example, `health/tes
 
 ## Commits and Pull Requests
 
-Use Conventional Commits for commit messages, following `<type>[optional scope]: <description>` (for example, `feat(health): add readiness endpoint` or `fix: handle database errors`). Use a short, imperative description. Pull requests should explain the change and how it was checked; include linked issue context and request/response examples for API changes.
+Use Conventional Commits for commit messages, following `<type>[optional scope]: <description>` (for example, `feat(health): adiciona endpoint de prontidão` or `fix: trata erros de banco de dados`). Escreva as mensagens de commit em português, com uma descrição curta e no imperativo. Pull requests should explain the change and how it was checked; include linked issue context and request/response examples for API changes.
 
 ## Configuration and Security
 
