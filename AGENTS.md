@@ -26,7 +26,7 @@ Build a RESTful API around resources and representations. Use resource nouns in 
 
 ## Testing
 
-Use Test-Driven Development (TDD) as the default workflow: write the tests first, implement the minimum viable solution, then refine or refactor it while keeping the previously passing tests green. For new behavior, add Django tests in the relevant app (for example, `health/tests.py`) and use `TestCase` or DRF's `APITestCase`. Name test methods `test_<behavior>` and run them with `poetry run python manage.py test`.
+Use Test-Driven Development (TDD) as the default workflow: write the tests first, implement the minimum viable solution, then refine or refactor it while keeping the previously passing tests green. For each new implementation, add one or more tests whenever applicable. Cover the successful path and error cases in which the method or endpoint is expected to return an error. Add Django tests in the relevant app (for example, `health/tests.py`) and use `TestCase` or DRF's `APITestCase`. Name test methods `test_<behavior>` and run them with `poetry run python manage.py test`.
 
 ## Commits and Pull Requests
 
