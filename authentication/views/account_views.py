@@ -14,6 +14,7 @@ def register(request):
 
     Input: aceita POST com corpo JSON contendo username (str), email (str) e
     password (str). Outros métodos retornam HTTP 405.
+    Nota: O password deve seguir as diretrizes de senha do Django
 
     Output: retorna HTTP 201 com os dados públicos do usuário, a conta e a
     API Key original. Dados inválidos ou duplicados retornam HTTP 400.
