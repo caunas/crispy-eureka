@@ -10,6 +10,58 @@ from authentication.models import APIKey, Account
 class RegisterViewTests(TestCase):
     """Testa o cadastro bem-sucedido pela rota pública."""
 
+    def test_register_returns_bad_request_for_duplicate_email(self):
+        """Confirma que emails já cadastrados são rejeitados.
+
+        Input envia duas requisições POST JSON à rota de cadastro, com o mesmo
+        email e usernames diferentes.
+
+        Output confirma HTTP 400 na segunda requisição e apenas um usuário
+        persistido.
+        """
+        client = APIClient()
+        registration_data = {
+            "username": "ana",
+            "email": "ana@example.com",
+            "password": "Correct-Horse-Battery-42!",
+        }
+        first_response = client.post(
+            "/api/auth/register", registration_data, format="json"
+        )
+        duplicate_response = client.post(
+            "/api/auth/register",
+            {
+                **registration_data,
+                "username": "bia",
+            },
+            format="json",
+        )
+
+        self.assertEqual(first_response.status_code, 201)
+        self.assertEqual(duplicate_response.status_code, 400)
+        self.assertEqual(get_user_model().objects.count(), 1)
+
+    def test_register_returns_bad_request_for_invalid_password(self):
+        """Confirma que senhas fora dos padrões são rejeitadas.
+
+        Input envia POST JSON à rota de cadastro com uma senha curta e simples.
+
+        Output confirma HTTP 400 e que nenhum usuário foi persistido.
+        """
+        client = APIClient()
+        response = client.post(
+            "/api/auth/register",
+            {
+                "username": "ana",
+                "email": "ana@example.com",
+                "password": "123",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(get_user_model().objects.count(), 0)
+
     def test_register_creates_user_account_and_api_key(self):
         """Verifica a criação dos recursos e a resposta do cadastro.
 
