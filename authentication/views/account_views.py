@@ -3,8 +3,8 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
-from authentication.serializers import RegistrationSerializer
-from authentication.services import create_registration
+from authentication.serializers.account_serializers import RegistrationSerializer
+from authentication.services.services import create_registration
 
 
 @api_view(["POST"])
