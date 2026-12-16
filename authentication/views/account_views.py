@@ -4,7 +4,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from authentication.serializers.account_serializers import RegistrationSerializer
-from authentication.services.services import create_registration
+from authentication.services.account_services import create_registration
 
 
 @api_view(["POST"])
