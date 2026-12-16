@@ -1,10 +1,8 @@
-import hashlib
-import secrets
-
 from django.contrib.auth import get_user_model
 from django.db import transaction
 
-from authentication.models import APIKey, Account
+from authentication.models import Account
+from authentication.services.api_key_services import create_api_key
 
 
 @transaction.atomic
@@ -24,18 +22,11 @@ def create_registration(*, username, email, password):
     )
     account = Account.objects.create(owner=user)
 
-    prefix = f"lcr_{secrets.token_hex(4)}"
-    secret = secrets.token_urlsafe(32)
-    api_key = f"{prefix}.{secret}"
-    APIKey.objects.create(
-        account=account,
-        prefix=prefix,
-        key_hash=hashlib.sha256(api_key.encode("utf-8")).hexdigest(),
-    )
+    issued_key = create_api_key(account=account, name="Chave inicial")
 
     return {
         "user": user,
         "account": account,
-        "api_key_prefix": prefix,
-        "api_key": api_key,
+        "api_key_prefix": issued_key["prefix"],
+        "api_key": issued_key["api_key"],
     }
