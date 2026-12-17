@@ -22,3 +22,6 @@ htmlcov/
 build/
 dist/
 *.egg-info/
+
+# Aditional files and documents
+vault/
