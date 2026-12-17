@@ -1,3 +1,5 @@
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
@@ -36,3 +38,24 @@ def api_keys(request):
     response_data = APIKeyMetadataSerializer(issued_key["api_key_record"]).data
     response_data["api_key"] = issued_key["api_key"]
     return Response(response_data, status=status.HTTP_201_CREATED)
+
+
+@api_view(["DELETE"])
+@permission_classes([IsAuthenticated])
+def api_key_detail(request, api_key_id):
+    """Context: Revoga uma API Key da conta do usuário autenticado.
+
+    Input: aceita DELETE sem corpo e recebe o ID inteiro da chave pelo caminho;
+    solicitações anônimas retornam HTTP 403 e IDs alheios ou inexistentes HTTP 404.
+
+    Output: define revoked_at e retorna HTTP 204 sem corpo, preservando o registro
+    para auditoria e tornando a repetição da operação idempotente.
+    """
+    api_key = get_object_or_404(
+        request.user.account.api_keys,
+        id=api_key_id,
+    )
+    if api_key.revoked_at is None:
+        api_key.revoked_at = timezone.now()
+        api_key.save(update_fields=["revoked_at"])
+    return Response(status=status.HTTP_204_NO_CONTENT)
