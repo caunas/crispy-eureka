@@ -108,3 +108,67 @@ class APIKeyViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data, [])
+
+    def test_delete_revokes_key_owned_by_authenticated_account(self):
+        """Revoga uma credencial pertencente à conta autenticada.
+
+        Input autentica o usuário e envia DELETE para /api/auth/api-keys/{id}.
+
+        Output confirma HTTP 204 e preservação do registro com revoked_at definido.
+        """
+        key = APIKey.objects.create(
+            account=self.account,
+            name="Integração",
+            prefix="lcr_delete",
+            key_hash="c" * 64,
+        )
+        self.client.force_authenticate(self.user)
+
+        response = self.client.delete(f"/api/auth/api-keys/{key.id}")
+
+        self.assertEqual(response.status_code, 204)
+        key.refresh_from_db()
+        self.assertIsNotNone(key.revoked_at)
+
+    def test_delete_does_not_revoke_key_from_another_account(self):
+        """Impede que uma conta revogue credenciais de outra conta.
+
+        Input autentica o usuário e envia DELETE com o ID de chave alheia.
+
+        Output confirma HTTP 404 e que a chave permanece sem revogação.
+        """
+        other_user = get_user_model().objects.create_user(username="bia")
+        other_account = Account.objects.create(owner=other_user)
+        key = APIKey.objects.create(
+            account=other_account,
+            name="Outra",
+            prefix="lcr_foreign",
+            key_hash="d" * 64,
+        )
+        self.client.force_authenticate(self.user)
+
+        response = self.client.delete(f"/api/auth/api-keys/{key.id}")
+
+        self.assertEqual(response.status_code, 404)
+        key.refresh_from_db()
+        self.assertIsNone(key.revoked_at)
+
+    def test_delete_requires_authenticated_user(self):
+        """Exige autenticação para revogar uma credencial.
+
+        Input envia DELETE anônimo para /api/auth/api-keys/{id}.
+
+        Output confirma HTTP 403 e manutenção da chave sem revogação.
+        """
+        key = APIKey.objects.create(
+            account=self.account,
+            name="Integração",
+            prefix="lcr_anon",
+            key_hash="e" * 64,
+        )
+
+        response = self.client.delete(f"/api/auth/api-keys/{key.id}")
+
+        self.assertEqual(response.status_code, 403)
+        key.refresh_from_db()
+        self.assertIsNone(key.revoked_at)
