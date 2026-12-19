@@ -18,6 +18,8 @@ A modelagem deve distinguir três conceitos:
 - **Account:** representa a conta consumidora da API. É a entidade proprietária do consumo e a referência para futuras informações comerciais e financeiras.
 - **APIKey:** representa uma credencial usada por uma aplicação ou integração para autenticar requisições em nome de uma `Account`.
 
+Para separar as responsabilidades, o Django gerencia usuários e suas credenciais, enquanto tokens JWT autenticam as requisições humanas aos endpoints administrativos. API Keys autenticam aplicações consumidoras em nome de uma `Account`; elas não substituem o JWT exigido para administrar credenciais.
+
 A relação inicial será:
 
 `User → Account → APIKey`
@@ -53,6 +55,10 @@ A arquitetura deve manter separados:
 - **Billing:** calcula valores e administra cobranças e pagamentos.
 
 Esses componentes poderão se integrar, mas não devem ser tratados como uma única responsabilidade. Em particular, a autenticação por API Key não deve depender de o usuário possuir uma assinatura paga: a validação da credencial identifica a conta; regras de plano, limite e cobrança serão verificadas por componentes próprios quando forem implementados.
+
+Para as requisições humanas de administração, o Django continuará responsável pelo gerenciamento do `User` e pela validação das credenciais no fluxo de obtenção do token. O cliente enviará um JWT no cabeçalho `Authorization: Bearer <token>`, e uma classe de autenticação do Django REST Framework validará o token e associará o `User` à requisição. `IsAuthenticated` verificará essa identidade autenticada; autorização adicional confirmará o acesso do usuário à `Account` e às operações solicitadas. Esse fluxo não depende de sessão de navegador.
+
+Os tokens JWT e as API Keys têm finalidades distintas: o JWT representa o usuário que administra a conta; a API Key representa a conta usada por uma aplicação consumidora. A emissão e a renovação dos JWT deverão usar credenciais de usuário gerenciadas pelo Django. Os tokens de acesso terão duração de uma hora; um JWT já emitido poderá continuar válido até expirar se não houver mecanismo de revogação.
 
 ## 3. API Keys
 
@@ -102,6 +108,7 @@ A proposta inicial para o conjunto `/api/auth` é a seguinte:
 | Endpoint | Método | Acesso | Responsabilidade |
 |---|---|---|---|
 | `/api/auth/register` | `POST` | Público | Cadastrar um usuário, criar sua conta e emitir a primeira API Key. |
+| Endpoint de obtenção/renovação de JWT | `POST` | Público, com credenciais válidas | Emitir ou renovar o token usado pelo usuário nos endpoints administrativos. |
 | `/api/auth/api-keys` | `POST` | Identidade humana autenticada e autorizada na conta | Emitir uma API Key adicional para uma conta existente. |
 | `/api/auth/api-keys` | `GET` | Identidade humana autenticada e autorizada na conta | Listar as API Keys da conta, exibindo somente metadados. |
 | `/api/auth/api-keys/{id}` | `DELETE` | Identidade humana autenticada e autorizada na conta | Revogar uma API Key específica pertencente à conta. |
@@ -129,14 +136,14 @@ O endpoint deverá considerar validação de email, proteção contra abuso e li
 
 Endpoint para emitir novas API Keys para uma conta existente.
 
-A operação deverá exigir uma identidade humana autenticada e autorização para administrar as credenciais da conta. Essa identidade poderá ser atendida futuramente por um painel web com sessão Django ou por um mecanismo de tokens apropriado. A API Key de consumo não deverá ser tratada como substituta automática da autenticação humana necessária para administrar credenciais.
+A operação deverá exigir um JWT válido que identifique um usuário gerenciado pelo Django, além de autorização para administrar as credenciais da conta. O token deverá ser enviado em `Authorization: Bearer <token>`. A API Key de consumo não deverá ser tratada como substituta da autenticação humana necessária para administrar credenciais.
 
 A chave recém-gerada será apresentada uma única vez. O banco armazenará somente seu hash e metadados.
 
 ```mermaid
 
 flowchart TD
-    A[Recebe Request] --> B{Verifica se os dados do usuário são válidos via DjangoAuth}
+    A[Recebe Request com JWT Bearer] --> B{JWT válido e usuário autenticado?}
 
     B -->|Credenciais válidas| C(Gera APIKey original)
     B -->|Credenciais inválidas| Z(Retorna erro 401)
@@ -157,7 +164,7 @@ Por tanto, a rota deve retornar apenas metadados.
 
 ```mermaid
     flowchart TD
-    A[Recebe Request] --> B{Autenticação via DjangoAuth válida?}
+    A[Recebe Request com JWT Bearer] --> B{JWT válido e usuário autenticado?}
 
     B -->|Credenciais válidas| C(Identifica usuário autenticado)
     B -->|Credenciais inválidas| Z(Retorna erro 401 Unauthorized)
@@ -194,7 +201,8 @@ A separação inicial dos aplicativos poderá seguir esta divisão:
 
 - **`users`:** modelo de usuário customizado, baseado nos recursos de autenticação do Django;
 - **`accounts`:** modelo e regras da conta consumidora;
-- **`api_keys`:** modelo das credenciais, geração, validação, revogação e classe de autenticação integrada ao Django REST Framework.
+- **`api_keys`:** modelo das credenciais, geração, validação, revogação e classe de autenticação integrada ao Django REST Framework;
+- autenticação JWT: validação dos tokens de usuário pelo Django REST Framework para proteger os endpoints administrativos.
 
 Não é necessário criar um aplicativo genérico chamado `security` nesta etapa. O nome `api_keys` expressa melhor a responsabilidade concreta do componente. Autorização poderá ser implementada por permissões do DRF e regras próprias das aplicações, sem exigir que toda a lógica de segurança seja concentrada em um único app.
 
@@ -223,15 +231,16 @@ A autenticação não deverá codificar regras específicas de planos ou pagamen
 - modelo `Account`;
 - modelo `APIKey`;
 - cadastro público de usuário, conta e primeira API Key;
+- autenticação dos usuários por JWT nos endpoints administrativos, com emissão e renovação de tokens;
 - geração segura e armazenamento apenas do hash das API Keys;
 - autenticação das requisições via Django REST Framework;
-- listagem de metadados e revogação de chaves, com autorização apropriada quando o fluxo de gerenciamento humano estiver disponível;
+- listagem de metadados e revogação de chaves, protegidas por JWT e autorização apropriada sobre a conta;
 - uso de transações atômicas nas operações que envolvam múltiplas gravações relacionadas;
 - políticas explícitas de acesso para endpoints protegidos e de infraestrutura.
 
 **Deixar para etapas futuras:**
 
-- painel de gerenciamento de conta e credenciais com autenticação humana;
+- painel de gerenciamento de conta e credenciais;
 - membership, papéis e permissões para equipes;
 - rate limiting e quotas comerciais;
 - usage metering e relatórios de consumo;
@@ -240,8 +249,8 @@ A autenticação não deverá codificar regras específicas de planos ou pagamen
 
 ## 9. Decisão consolidada
 
-A versão inicial adotará **API Key como mecanismo de autenticação de consumidores da API**, com as entidades separadas em `User`, `Account` e `APIKey`.
+A versão inicial adotará **API Key para autenticar aplicações consumidoras** e **JWT para autenticar usuários nos endpoints administrativos**, com as entidades separadas em `User`, `Account` e `APIKey`. O Django gerenciará os usuários e suas credenciais; o JWT será o mecanismo de autenticação das requisições administrativas.
 
-O cadastro público criará o usuário, sua conta consumidora e a primeira credencial em uma única operação transacional. As chaves adicionais serão gerenciadas por endpoints próprios, protegidos por autenticação humana e autorização adequadas. O faturamento futuro será vinculado à `Account`, mantendo autenticação, autorização, contabilização de consumo e pagamentos como responsabilidades distintas.
+O cadastro público criará o usuário, sua conta consumidora e a primeira credencial em uma única operação transacional. Os usuários obterão JWT usando suas credenciais gerenciadas pelo Django; as chaves adicionais serão gerenciadas por endpoints próprios, protegidos por JWT e autorização adequada sobre a conta. O faturamento futuro será vinculado à `Account`, mantendo autenticação, autorização, contabilização de consumo e pagamentos como responsabilidades distintas.
 
 Essa estrutura permite evoluir o produto para uma API comercial sem precisar substituir o mecanismo de autenticação quando forem introduzidos pagamentos e cobrança por requisição.

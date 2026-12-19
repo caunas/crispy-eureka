@@ -1,4 +1,5 @@
 import os
+from datetime import timedelta
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -38,6 +39,12 @@ if not JWT_SIGNING_KEY or not JWT_SIGNING_KEY.strip():
         "JWT_SIGNING_KEY must be configured in the environment or .env file."
     )
 ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+
+CORS_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("CORS_ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
+]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -108,6 +115,7 @@ JWT_AUTH = {
     "JWT_SECRET_KEY": JWT_SIGNING_KEY,
     "JWT_AUTH_HEADER_PREFIX": "Bearer",
     "JWT_ALLOW_REFRESH": True,
+    "JWT_EXPIRATION_DELTA": timedelta(hours=1),
 }
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -123,10 +131,4 @@ AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
     },
-]
-
-CORS_ALLOWED_ORIGINS = [
-    origin.strip()
-    for origin in os.getenv("CORS_ALLOWED_ORIGINS", "").split(",")
-    if origin.strip()
 ]
