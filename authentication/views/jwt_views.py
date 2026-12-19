@@ -1,6 +1,7 @@
-from datetime import datetime, timezone as datetime_timezone
+from datetime import UTC, datetime
 
 from django.contrib.auth import authenticate, get_user_model
+from jwt import InvalidTokenError
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
@@ -36,7 +37,7 @@ def obtain_tokens(request):
 
     refresh_payload = api_settings.JWT_PAYLOAD_HANDLER(user)
     refresh_payload["token_type"] = "refresh"
-    refresh_payload["exp"] = datetime.now(datetime_timezone.utc) + (
+    refresh_payload["exp"] = datetime.now(UTC) + (
         api_settings.JWT_REFRESH_EXPIRATION_DELTA
     )
     refresh = api_settings.JWT_ENCODE_HANDLER(refresh_payload)
@@ -66,7 +67,7 @@ def refresh_access_token(request):
 
     try:
         payload = api_settings.JWT_DECODE_HANDLER(token)
-    except Exception:
+    except InvalidTokenError:
         return Response(
             {"detail": "Refresh token inválido ou expirado."},
             status=status.HTTP_400_BAD_REQUEST,

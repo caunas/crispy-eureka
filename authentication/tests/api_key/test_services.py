@@ -4,7 +4,7 @@ from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 
-from authentication.models import APIKey, Account
+from authentication.models import Account, APIKey
 from authentication.services.api_key_services import create_api_key
 
 
@@ -52,9 +52,7 @@ class CreateAPIKeyTests(TestCase):
         result = create_api_key(account=self.account, name="Produção")
 
         stored_key = result["api_key_record"]
-        expected_hash = hashlib.sha256(
-            result["api_key"].encode("utf-8")
-        ).hexdigest()
+        expected_hash = hashlib.sha256(result["api_key"].encode("utf-8")).hexdigest()
         self.assertEqual(stored_key.key_hash, expected_hash)
         self.assertEqual(len(stored_key.key_hash), 64)
         self.assertNotEqual(stored_key.key_hash, result["api_key"])
@@ -81,8 +79,10 @@ class CreateAPIKeyTests(TestCase):
 
         Output confirma que o serviço propaga a exceção e não cria registro.
         """
-        with patch.object(APIKey.objects, "create", side_effect=RuntimeError):
-            with self.assertRaises(RuntimeError):
-                create_api_key(account=self.account, name="Integração")
+        with (
+            patch.object(APIKey.objects, "create", side_effect=RuntimeError),
+            self.assertRaises(RuntimeError),
+        ):
+            create_api_key(account=self.account, name="Integração")
 
         self.assertEqual(APIKey.objects.count(), 0)

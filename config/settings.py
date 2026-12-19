@@ -25,7 +25,8 @@ def load_environment_file(path):
         os.environ.setdefault(key.strip(), value)
 
 
-load_environment_file(BASE_DIR / ".env")
+ENV_FILE = BASE_DIR / ".env"
+load_environment_file(ENV_FILE)
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 if not SECRET_KEY or not SECRET_KEY.strip():
@@ -34,6 +35,8 @@ if not SECRET_KEY or not SECRET_KEY.strip():
     )
 DEBUG = os.getenv("DJANGO_DEBUG", "false").lower() == "true"
 JWT_SIGNING_KEY = os.getenv("JWT_SIGNING_KEY")
+if not JWT_SIGNING_KEY and DEBUG:
+    JWT_SIGNING_KEY = "insecure-key"
 if not JWT_SIGNING_KEY or not JWT_SIGNING_KEY.strip():
     raise ImproperlyConfigured(
         "JWT_SIGNING_KEY must be configured in the environment or .env file."
@@ -86,17 +89,25 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.getenv("POSTGRES_DB", "lacreisaude"),
-        "USER": os.getenv("POSTGRES_USER", "lacreisaude"),
-        "PASSWORD": os.getenv("POSTGRES_PASSWORD", "lacreisaude"),
-        "HOST": os.getenv("POSTGRES_HOST", "localhost"),
-        "PORT": os.getenv("POSTGRES_PORT", "5432"),
-        "CONN_MAX_AGE": 60,
+if ENV_FILE.exists():
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.getenv("POSTGRES_DB", "lacreisaude"),
+            "USER": os.getenv("POSTGRES_USER", "lacreisaude"),
+            "PASSWORD": os.getenv("POSTGRES_PASSWORD", "lacreisaude"),
+            "HOST": os.getenv("POSTGRES_HOST", "127.0.0.1"),
+            "PORT": os.getenv("POSTGRES_PORT", "5432"),
+            "CONN_MAX_AGE": 60,
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 LANGUAGE_CODE = "pt-br"
 TIME_ZONE = "America/Sao_Paulo"

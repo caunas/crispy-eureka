@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 
-from authentication.models import APIKey, Account
+from authentication.models import Account, APIKey
 from authentication.serializers.api_key_serializers import (
     APIKeyCreateSerializer,
     APIKeyMetadataSerializer,
@@ -58,6 +58,7 @@ class APIKeyCreateSerializerTests(TestCase):
 
         self.assertFalse(serializer.is_valid())
         self.assertIn("name", serializer.errors)
+
 
 class APIKeyMetadataSerializerTests(TestCase):
     """Testa a representação pública dos metadados de API Keys."""

@@ -4,7 +4,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from rest_framework.test import APIClient
 
-from authentication.models import APIKey, Account
+from authentication.models import Account, APIKey
 
 
 class RegisterViewTests(TestCase):
@@ -91,7 +91,9 @@ class RegisterViewTests(TestCase):
                 "email": "ana@example.com",
             },
         )
-        self.assertEqual(response.data["api_key_prefix"], response.data["api_key"].split(".")[0])
+        self.assertEqual(
+            response.data["api_key_prefix"], response.data["api_key"].split(".")[0]
+        )
         self.assertEqual(get_user_model().objects.count(), 1)
         self.assertEqual(Account.objects.count(), 1)
         self.assertEqual(APIKey.objects.count(), 1)
