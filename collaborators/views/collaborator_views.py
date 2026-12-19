@@ -1,8 +1,11 @@
 from rest_framework import permissions, viewsets
 
 from authentication.authentication import APIKeyAuthentication
-from collaborators.models import Collaborator
 from collaborators.serializers import CollaboratorSerializer
+from collaborators.services.collaborator_services import (
+    delete_collaborator,
+    list_collaborators,
+)
 
 
 class CollaboratorViewSet(viewsets.ModelViewSet):
@@ -16,7 +19,25 @@ class CollaboratorViewSet(viewsets.ModelViewSet):
     do recurso e método não permitido.
     """
 
-    queryset = Collaborator.objects.all().order_by("id")
     serializer_class = CollaboratorSerializer
     authentication_classes = (APIKeyAuthentication,)
     permission_classes = (permissions.IsAuthenticated,)
+
+    def get_queryset(self):
+        """Context: Fornece colaboradores disponíveis às ações do ViewSet.
+
+        Input: Recebe a requisição DRF associada à ação atual.
+
+        Output: Retorna QuerySet de Collaborator ordenado por ID.
+        """
+        return list_collaborators()
+
+    def perform_destroy(self, instance):
+        """Context: Delega a exclusão do recurso à camada de serviços.
+
+        Input: Recebe instance (Collaborator) resolvida pelo ViewSet.
+
+        Output: Retorna o resultado da exclusão (int, dict), mapeado pelo DRF
+        para HTTP 204 sem corpo; recurso inexistente resulta em HTTP 404.
+        """
+        return delete_collaborator(instance)
