@@ -83,13 +83,13 @@ class APIKeyMetadataSerializerTests(TestCase):
 
         Input serializa uma instância APIKey persistida.
 
-        Output contém id, name, prefix e created_at, sem segredo, hash ou conta.
+        Output contém metadados e revoked_at, sem segredo, hash ou conta.
         """
         data = APIKeyMetadataSerializer(self.api_key).data
 
         self.assertEqual(
             set(data),
-            {"id", "name", "prefix", "created_at"},
+            {"id", "name", "prefix", "created_at", "revoked_at"},
         )
         self.assertEqual(data["id"], self.api_key.id)
         self.assertEqual(data["name"], "Integração")
@@ -97,7 +97,7 @@ class APIKeyMetadataSerializerTests(TestCase):
         self.assertNotIn("api_key", data)
         self.assertNotIn("key_hash", data)
         self.assertNotIn("account", data)
-        self.assertNotIn("revoked_at", data)
+        self.assertIsNone(data["revoked_at"])
 
     def test_metadata_fields_are_read_only(self):
         """Impede alterar metadados por meio do serializer de resposta.

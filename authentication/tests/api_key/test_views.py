@@ -2,6 +2,7 @@ import hashlib
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from authentication.models import APIKey, Account
@@ -84,8 +85,31 @@ class APIKeyViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data[0]["name"], "Integração")
         self.assertEqual(response.data[0]["prefix"], "lcr_public")
+        self.assertIsNone(response.data[0]["revoked_at"])
         self.assertNotIn("api_key", response.data[0])
         self.assertNotIn("key_hash", response.data[0])
+
+    def test_get_includes_revocation_timestamp(self):
+        """Expõe a data de revogação nos metadados listados.
+
+        Input autentica o usuário e lista uma chave previamente revogada.
+
+        Output confirma HTTP 200 e presença de revoked_at nos metadados.
+        """
+        key = APIKey.objects.create(
+            account=self.account,
+            name="Revogada",
+            prefix="lcr_revoked",
+            key_hash="f" * 64,
+        )
+        key.revoked_at = timezone.now()
+        key.save(update_fields=["revoked_at"])
+        self.client.force_authenticate(self.user)
+
+        response = self.client.get("/api/auth/api-keys")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNotNone(response.data[0]["revoked_at"])
 
     def test_get_lists_only_authenticated_users_account(self):
         """Restringe a listagem à conta do usuário autenticado.

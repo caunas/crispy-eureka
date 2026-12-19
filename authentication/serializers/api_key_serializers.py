@@ -14,5 +14,5 @@ class APIKeyMetadataSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = APIKey
-        fields = ("id", "name", "prefix", "created_at")
+        fields = ("id", "name", "prefix", "created_at", "revoked_at")
         read_only_fields = fields
