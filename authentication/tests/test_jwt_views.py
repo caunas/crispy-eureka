@@ -57,6 +57,32 @@ class JWTViewTests(TestCase):
 
         self.assertEqual(response.status_code, 400)
 
+    def test_access_token_authenticates_api_key_administration_route(self):
+        """Usa o access token emitido para acessar uma rota protegida.
+
+        Input obtém um token por POST JSON e envia GET com Bearer para
+        /api/auth/api-keys.
+
+        Output confirma HTTP 200 e lista vazia para a conta do usuário.
+        """
+        from authentication.models import Account
+
+        Account.objects.create(owner=self.user)
+        token_response = self.client.post(
+            "/api/auth/token/",
+            {"username": self.user.username, "password": self.password},
+            format="json",
+        )
+        self.assertEqual(token_response.status_code, 200)
+
+        self.client.credentials(
+            HTTP_AUTHORIZATION=f"Bearer {token_response.data['access']}"
+        )
+        response = self.client.get("/api/auth/api-keys")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data, [])
+
     def test_refresh_returns_new_access_token(self):
         """Renova access token usando um refresh válido.
 
