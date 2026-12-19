@@ -38,7 +38,10 @@ class ConsultationSerializerTests(TestCase):
         serializer = ConsultationSerializer(data=self.valid_data)
 
         self.assertTrue(serializer.is_valid(), serializer.errors)
-        self.assertEqual(serializer.validated_data["date"], datetime(2026, 12, 20, 15, 30, tzinfo=UTC))
+        self.assertEqual(
+            serializer.validated_data["date"],
+            datetime(2026, 12, 20, 15, 30, tzinfo=UTC),
+        )
         self.assertEqual(serializer.validated_data["collaborator"], self.collaborator)
 
     def test_missing_required_fields_are_rejected(self):

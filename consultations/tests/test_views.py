@@ -113,7 +113,9 @@ class ConsultationEndpointTests(TestCase):
         )
         url = f"/api/consultations/{consultation.id}/"
 
-        updated = self.client.patch(url, {"date": "2026-12-21T16:30:00Z"}, format="json")
+        updated = self.client.patch(
+            url, {"date": "2026-12-21T16:30:00Z"}, format="json"
+        )
         deleted = self.client.delete(url)
         missing = self.client.get(url)
 
