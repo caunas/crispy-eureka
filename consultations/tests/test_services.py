@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from django.test import TestCase
 
@@ -35,7 +35,7 @@ class ConsultationServiceTests(TestCase):
             contact="bia@example.com",
         )
         self.first_data = {
-            "date": datetime(2026, 12, 20, 15, 30, tzinfo=timezone.utc),
+            "date": datetime(2026, 12, 20, 15, 30, tzinfo=UTC),
             "collaborator": self.first_collaborator,
         }
 
@@ -48,7 +48,7 @@ class ConsultationServiceTests(TestCase):
         """
         first = Consultation.objects.create(**self.first_data)
         second = Consultation.objects.create(
-            date=datetime(2026, 12, 21, 15, 30, tzinfo=timezone.utc),
+            date=datetime(2026, 12, 21, 15, 30, tzinfo=UTC),
             collaborator=self.second_collaborator,
         )
 
@@ -74,7 +74,7 @@ class ConsultationServiceTests(TestCase):
         """
         matching = Consultation.objects.create(**self.first_data)
         Consultation.objects.create(
-            date=datetime(2026, 12, 21, 15, 30, tzinfo=timezone.utc),
+            date=datetime(2026, 12, 21, 15, 30, tzinfo=UTC),
             collaborator=self.second_collaborator,
         )
 
@@ -94,7 +94,7 @@ class ConsultationServiceTests(TestCase):
         Consultation.objects.create(**self.first_data)
 
         with self.assertNumQueries(1):
-            consultation = list(list_consultations())[0]
+            consultation = next(iter(list_consultations()))
             self.assertEqual(consultation.collaborator, self.first_collaborator)
 
     def test_create_consultation_persists_and_returns_record(self):
@@ -119,7 +119,7 @@ class ConsultationServiceTests(TestCase):
         Output: Retorna a mesma instância com os campos atualizados no banco.
         """
         consultation = Consultation.objects.create(**self.first_data)
-        new_date = datetime(2026, 12, 22, 16, 30, tzinfo=timezone.utc)
+        new_date = datetime(2026, 12, 22, 16, 30, tzinfo=UTC)
 
         updated = update_consultation(
             consultation,

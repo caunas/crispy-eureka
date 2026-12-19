@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from django.test import TestCase
 
@@ -38,7 +38,7 @@ class ConsultationSerializerTests(TestCase):
         serializer = ConsultationSerializer(data=self.valid_data)
 
         self.assertTrue(serializer.is_valid(), serializer.errors)
-        self.assertEqual(serializer.validated_data["date"], datetime(2026, 12, 20, 15, 30, tzinfo=timezone.utc))
+        self.assertEqual(serializer.validated_data["date"], datetime(2026, 12, 20, 15, 30, tzinfo=UTC))
         self.assertEqual(serializer.validated_data["collaborator"], self.collaborator)
 
     def test_missing_required_fields_are_rejected(self):
@@ -139,6 +139,6 @@ class ConsultationSerializerTests(TestCase):
 
         self.assertEqual(
             updated_consultation.date,
-            datetime(2026, 12, 21, 16, 30, tzinfo=timezone.utc),
+            datetime(2026, 12, 21, 16, 30, tzinfo=UTC),
         )
         self.assertEqual(updated_consultation.collaborator, self.collaborator)
