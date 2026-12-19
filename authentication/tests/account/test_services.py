@@ -4,7 +4,7 @@ from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 
-from authentication.models import APIKey, Account
+from authentication.models import Account, APIKey
 from authentication.services.account_services import create_registration
 
 
@@ -49,9 +49,7 @@ class CreateRegistrationTests(TestCase):
             password="another-strong-registration-password",
         )
         api_key_record = APIKey.objects.get(account=result["account"])
-        expected_hash = hashlib.sha256(
-            result["api_key"].encode("utf-8")
-        ).hexdigest()
+        expected_hash = hashlib.sha256(result["api_key"].encode("utf-8")).hexdigest()
 
         self.assertEqual(api_key_record.key_hash, expected_hash)
         self.assertNotEqual(api_key_record.key_hash, result["api_key"])
