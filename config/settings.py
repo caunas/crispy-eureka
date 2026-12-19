@@ -35,6 +35,8 @@ if not SECRET_KEY or not SECRET_KEY.strip():
     )
 DEBUG = os.getenv("DJANGO_DEBUG", "false").lower() == "true"
 JWT_SIGNING_KEY = os.getenv("JWT_SIGNING_KEY")
+if not JWT_SIGNING_KEY and DEBUG:
+    JWT_SIGNING_KEY = "insecure-key"
 if not JWT_SIGNING_KEY or not JWT_SIGNING_KEY.strip():
     raise ImproperlyConfigured(
         "JWT_SIGNING_KEY must be configured in the environment or .env file."
