@@ -94,7 +94,7 @@ if ENV_FILE.exists():
             "NAME": os.getenv("POSTGRES_DB", "lacreisaude"),
             "USER": os.getenv("POSTGRES_USER", "lacreisaude"),
             "PASSWORD": os.getenv("POSTGRES_PASSWORD", "lacreisaude"),
-            "HOST": os.getenv("POSTGRES_HOST", "localhost"),
+            "HOST": os.getenv("POSTGRES_HOST", "127.0.0.1"),
             "PORT": os.getenv("POSTGRES_PORT", "5432"),
             "CONN_MAX_AGE": 60,
         }

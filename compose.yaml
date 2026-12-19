@@ -20,6 +20,8 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-lacreisaude}
       POSTGRES_USER: ${POSTGRES_USER:-lacreisaude}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
     healthcheck:
