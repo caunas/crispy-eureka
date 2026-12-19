@@ -59,6 +59,8 @@ INSTALLED_APPS = [
     "rest_framework",
     "health",
     "authentication",
+    "collaborators",
+    "consultations",
 ]
 
 MIDDLEWARE = [
