@@ -1,13 +1,25 @@
 services:
+  web:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+    ports:
+      - "${WEB_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
   db:
-    image: postgres:19.0-trixie
+    image: postgres:19.0-trixie@sha256:908d19593a1444b2d4e85783f718b16e0d40f1baf7518420475df9e5f5ac67a2
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-lacreisaude}
       POSTGRES_USER: ${POSTGRES_USER:-lacreisaude}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lacreisaude}
-    ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}
     volumes:
       - postgres_data:/var/lib/postgresql
     healthcheck:

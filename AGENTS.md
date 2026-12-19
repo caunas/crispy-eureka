@@ -35,3 +35,14 @@ Use Conventional Commits for commit messages, following `<type>[optional scope]:
 ## Configuration and Security
 
 Keep local secrets in `.env`; do not commit credentials or production secrets. Set a private `DJANGO_SECRET_KEY` and disable `DJANGO_DEBUG` outside local development. Update `.env.example` when adding required configuration, using safe placeholder values.
+
+## Dockerfiles
+
+- Use multi-stage builds to separate compilation and dependency installation from the final runtime image. Keep only what the application needs to run in the final stage, copying build artifacts with `COPY --from=build`. Independent stages may run in parallel.
+- Prefer small, official, verified, or Docker-sponsored base images. Pin base images to an explicit version and digest (for example, `alpine:3.21@sha256:...`) for reproducible builds. Configure Dependabot to propose controlled updates to image tags and digests.
+- Order layers by how often their inputs change: copy dependency manifests first, install dependencies, then copy application source. This lets Docker reuse the dependency cache when source code changes.
+- When installing packages with `apt-get`, run `apt-get update` and `apt-get install` in the same `RUN`; use `--no-install-recommends` and remove `/var/lib/apt/lists/*` in that same layer.
+- Run the application as a non-root user.
+- Never pass secrets through `ENV` or `ARG`. Use BuildKit secret mounts for secrets needed during a build.
+- Use exec-form JSON syntax for `ENTRYPOINT` and `CMD`. `ENTRYPOINT` defines the main command and `CMD` supplies its default arguments.
+- In entrypoint scripts, finish with `exec "$@"` so the application becomes PID 1 and receives Unix signals directly, allowing `docker stop` to shut it down cleanly.
