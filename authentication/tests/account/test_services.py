@@ -63,13 +63,15 @@ class CreateRegistrationTests(TestCase):
         Output: propaga a falha e deixa usuário e conta sem persistência.
         """
         user_model = get_user_model()
-        with patch.object(APIKey.objects, "create", side_effect=RuntimeError):
-            with self.assertRaises(RuntimeError):
-                create_registration(
-                    username="caio",
-                    email="caio@example.com",
-                    password="a-third-strong-registration-password",
-                )
+        with (
+            patch.object(APIKey.objects, "create", side_effect=RuntimeError),
+            self.assertRaises(RuntimeError),
+        ):
+            create_registration(
+                username="caio",
+                email="caio@example.com",
+                password="a-third-strong-registration-password",
+            )
 
         self.assertFalse(user_model.objects.filter(username="caio").exists())
         self.assertFalse(Account.objects.filter(owner__username="caio").exists())

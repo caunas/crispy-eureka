@@ -4,7 +4,6 @@ from authentication.views.account_views import register
 from authentication.views.api_key_views import api_key_detail, api_keys
 from authentication.views.jwt_views import obtain_tokens, refresh_access_token
 
-
 urlpatterns = [
     path("register", register, name="auth-register"),
     path("token/", obtain_tokens, name="auth-token-obtain"),

@@ -79,8 +79,10 @@ class CreateAPIKeyTests(TestCase):
 
         Output confirma que o serviço propaga a exceção e não cria registro.
         """
-        with patch.object(APIKey.objects, "create", side_effect=RuntimeError):
-            with self.assertRaises(RuntimeError):
-                create_api_key(account=self.account, name="Integração")
+        with (
+            patch.object(APIKey.objects, "create", side_effect=RuntimeError),
+            self.assertRaises(RuntimeError),
+        ):
+            create_api_key(account=self.account, name="Integração")
 
         self.assertEqual(APIKey.objects.count(), 0)
