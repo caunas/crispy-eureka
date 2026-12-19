@@ -37,7 +37,7 @@ class APIKeyViewTests(TestCase):
             "/api/auth/api-keys", {"name": "Integração"}, format="json"
         )
 
-        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.status_code, 401)
         self.assertEqual(APIKey.objects.count(), 0)
 
     def test_post_creates_key_and_returns_secret_once(self):
@@ -169,6 +169,6 @@ class APIKeyViewTests(TestCase):
 
         response = self.client.delete(f"/api/auth/api-keys/{key.id}")
 
-        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.status_code, 401)
         key.refresh_from_db()
         self.assertIsNone(key.revoked_at)

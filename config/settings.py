@@ -104,7 +104,11 @@ REST_FRAMEWORK = {
         "rest_framework_jwt.authentication.JSONWebTokenAuthentication",
     ],
 }
-JWT_AUTH = {"JWT_SECRET_KEY": JWT_SIGNING_KEY}
+JWT_AUTH = {
+    "JWT_SECRET_KEY": JWT_SIGNING_KEY,
+    "JWT_AUTH_HEADER_PREFIX": "Bearer",
+    "JWT_ALLOW_REFRESH": True,
+}
 
 AUTH_PASSWORD_VALIDATORS = [
     {
