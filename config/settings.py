@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     "health",
     "authentication",
     "collaborators",
+    "consultations",
 ]
 
 MIDDLEWARE = [

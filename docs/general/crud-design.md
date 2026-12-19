@@ -198,12 +198,12 @@ No caso de `204 No Content`, a resposta não deve conter corpo.
 - [ ] Respostas da API são JSON, exceto respostas `204 No Content`, que não possuem corpo.
 - [ ] Erros de validação e de acesso também são retornados em JSON.
 
-## 8. Pontos a confirmar durante a implementação
+## 8. Decisões da implementação
 
-1. **Escopo da API Key:** confirmar se uma API Key dá acesso a todos os registros ou somente aos registros vinculados à conta proprietária da chave. Não presumir isolamento por conta sem validar a regra de negócio.
-2. **Exclusão de profissional com consultas vinculadas:** definir se a exclusão deve ser bloqueada (`PROTECT`/`RESTRICT`), se as consultas também devem ser excluídas (`CASCADE`) ou se haverá outra regra. A escolha deve ser explícita para evitar perda acidental de histórico.
-3. **Representação da data:** definir se `date` representa apenas uma data (`DateField`) ou data e horário (`DateTimeField`), conforme o significado de uma consulta no domínio.
-4. **Semântica de `PUT`:** tratar como substituição completa do recurso; usar `PATCH` para alterações parciais.
+1. **Escopo da API Key:** as rotas usam a API Key para autenticação, seguindo o mecanismo já adotado no projeto. O isolamento por conta não foi definido e não deve ser presumido.
+2. **Exclusão de profissional com consultas vinculadas:** a chave estrangeira usa `PROTECT` para preservar o histórico. A exclusão do profissional retorna `409 Conflict` enquanto houver consultas associadas; consultas devem ser excluídas primeiro.
+3. **Representação da data:** `date` usa `DateTimeField` e recebe/devolve data e horário em formato ISO 8601.
+4. **Semântica de `PUT`:** `PUT` substitui os campos editáveis do recurso; `PATCH` permite alterações parciais.
 
 ---
 

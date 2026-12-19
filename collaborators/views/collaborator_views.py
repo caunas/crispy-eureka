@@ -1,4 +1,5 @@
-from rest_framework import permissions, viewsets
+from django.db.models import ProtectedError
+from rest_framework import exceptions, permissions, status, viewsets
 
 from authentication.authentication import APIKeyAuthentication
 from collaborators.serializers import CollaboratorSerializer
@@ -6,6 +7,14 @@ from collaborators.services.collaborator_services import (
     delete_collaborator,
     list_collaborators,
 )
+
+
+class CollaboratorHasConsultations(exceptions.APIException):
+    """Indica que consultas vinculadas impedem a exclusão do colaborador."""
+
+    status_code = status.HTTP_409_CONFLICT
+    default_detail = "Não é possível excluir um colaborador com consultas vinculadas."
+    default_code = "collaborator_has_consultations"
 
 
 class CollaboratorViewSet(viewsets.ModelViewSet):
@@ -40,4 +49,7 @@ class CollaboratorViewSet(viewsets.ModelViewSet):
         Output: Retorna o resultado da exclusão (int, dict), mapeado pelo DRF
         para HTTP 204 sem corpo; recurso inexistente resulta em HTTP 404.
         """
-        return delete_collaborator(instance)
+        try:
+            return delete_collaborator(instance)
+        except ProtectedError as error:
+            raise CollaboratorHasConsultations() from error

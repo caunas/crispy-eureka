@@ -6,6 +6,7 @@ from rest_framework.test import APIClient
 
 from authentication.models import Account, APIKey
 from collaborators.models import Collaborator
+from consultations.models import Consultation
 
 
 class CollaboratorEndpointTests(TestCase):
@@ -129,3 +130,27 @@ class CollaboratorEndpointTests(TestCase):
         response = self.client.get("/api/collaborators/")
 
         self.assertEqual(response.status_code, 401)
+
+    def test_delete_with_consultations_returns_conflict(self):
+        """Context: Preserva o colaborador enquanto houver consultas vinculadas.
+
+        Input: Envia DELETE autenticado ao colaborador associado a consulta.
+
+        Output: Retorna HTTP 409 e mantém colaborador e consulta persistidos.
+        """
+        self.authenticate()
+        collaborator = Collaborator.objects.create(
+            social_name="Alex Silva",
+            profession="Psicóloga",
+            address="Rua Um, 10",
+            contact="alex@example.com",
+        )
+        consultation = Consultation.objects.create(
+            date="2026-12-20T15:30:00Z", collaborator=collaborator
+        )
+
+        response = self.client.delete(f"/api/collaborators/{collaborator.id}/")
+
+        self.assertEqual(response.status_code, 409)
+        self.assertTrue(Collaborator.objects.filter(pk=collaborator.pk).exists())
+        self.assertTrue(Consultation.objects.filter(pk=consultation.pk).exists())
