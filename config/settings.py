@@ -2,6 +2,11 @@ import os
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
+from django.utils import encoding, translation
+
+# djangorestframework-jwt 1.11.0 still imports aliases removed in Django 4.
+encoding.smart_text = encoding.smart_str
+translation.ugettext = translation.gettext
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -27,6 +32,11 @@ if not SECRET_KEY or not SECRET_KEY.strip():
         "DJANGO_SECRET_KEY must be configured in the environment or .env file."
     )
 DEBUG = os.getenv("DJANGO_DEBUG", "false").lower() == "true"
+JWT_SIGNING_KEY = os.getenv("JWT_SIGNING_KEY")
+if not JWT_SIGNING_KEY or not JWT_SIGNING_KEY.strip():
+    raise ImproperlyConfigured(
+        "JWT_SIGNING_KEY must be configured in the environment or .env file."
+    )
 ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 
 INSTALLED_APPS = [
@@ -90,7 +100,11 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 STATIC_URL = "static/"
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework_jwt.authentication.JSONWebTokenAuthentication",
+    ],
 }
+JWT_AUTH = {"JWT_SECRET_KEY": JWT_SIGNING_KEY}
 
 AUTH_PASSWORD_VALIDATORS = [
     {
