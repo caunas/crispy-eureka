@@ -2,9 +2,10 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
-from config.database import get_database_config
 from django.core.exceptions import ImproperlyConfigured
 from django.utils import encoding, translation
+
+from config.database import get_database_config
 
 # djangorestframework-jwt 1.11.0 still imports aliases removed in Django 4.
 encoding.smart_text = encoding.smart_str
