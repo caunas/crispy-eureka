@@ -17,9 +17,7 @@ class DatabaseConfigurationTests(SimpleTestCase):
         """
         database = get_database_config({})
 
-        self.assertEqual(
-            database["default"]["ENGINE"], "django.db.backends.sqlite3"
-        )
+        self.assertEqual(database["default"]["ENGINE"], "django.db.backends.sqlite3")
 
     def test_uses_postgresql_when_host_and_credentials_are_configured(self):
         """Context
@@ -40,9 +38,7 @@ class DatabaseConfigurationTests(SimpleTestCase):
             }
         )
 
-        self.assertEqual(
-            database["default"]["ENGINE"], "django.db.backends.postgresql"
-        )
+        self.assertEqual(database["default"]["ENGINE"], "django.db.backends.postgresql")
         self.assertEqual(database["default"]["HOST"], "db")
         self.assertEqual(database["default"]["PORT"], "5432")
 

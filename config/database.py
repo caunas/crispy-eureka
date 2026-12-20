@@ -28,7 +28,9 @@ def get_database_config(environ: Mapping[str, str] | None = None) -> dict:
 
     required_settings = ("POSTGRES_DB", "POSTGRES_USER", "POSTGRES_PASSWORD")
     missing_settings = [
-        setting for setting in required_settings if not environment.get(setting, "").strip()
+        setting
+        for setting in required_settings
+        if not environment.get(setting, "").strip()
     ]
     if missing_settings:
         raise ImproperlyConfigured(
