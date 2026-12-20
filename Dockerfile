@@ -25,10 +25,12 @@ WORKDIR /app
 RUN addgroup --system django && adduser --system --ingroup django django
 
 COPY --from=build --chown=django:django /app/.venv /app/.venv
+COPY --chown=django:django --chmod=755 entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY --chown=django:django . .
 
 USER django
 
 EXPOSE 8000
 
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--access-logfile", "-", "--error-logfile", "-"]
